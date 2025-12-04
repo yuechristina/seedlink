@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { addEventToCalendar, parseEventDateTime } from "@/lib/calendar";
 
 export default function Messages() {
   const [selectedConversation, setSelectedConversation] = useState<string | null>(null);
@@ -42,7 +43,7 @@ export default function Messages() {
     },
   ];
 
-  const happyHourMessages = [
+  const [happyHourMessages, setHappyHourMessages] = useState([
     {
       id: "1",
       sender: "Sarah",
@@ -99,9 +100,30 @@ export default function Messages() {
       timestamp: "10:42 AM",
       isSelf: false,
     },
-  ];
+  ]);
 
-  const selectedConvo = conversations.find(c => c.id === selectedConversation);
+  const selectedConvo = conversations.find((c) => c.id === selectedConversation);
+
+  const handleSend = () => {
+    const trimmed = messageInput.trim();
+    if (!trimmed) return;
+
+    setHappyHourMessages((prev) => {
+      const nextId = (prev.length + 1).toString();
+      return [
+        ...prev,
+        {
+          id: nextId,
+          sender: "You",
+          message: trimmed,
+          timestamp: "Just now",
+          isSelf: true,
+        },
+      ];
+    });
+
+    setMessageInput("");
+  };
 
   if (selectedConversation === "1") {
     return (
@@ -120,7 +142,9 @@ export default function Messages() {
             </div>
             <div>
               <h2 className="font-semibold">{selectedConvo?.name}</h2>
-              <p className="text-xs text-muted-foreground">{selectedConvo?.participants} members</p>
+              <p className="text-xs text-muted-foreground">
+                {selectedConvo?.participants} members
+              </p>
             </div>
           </div>
         </div>
@@ -129,20 +153,27 @@ export default function Messages() {
         <div className="flex-1 overflow-y-auto px-4 py-6">
           <div className="max-w-lg mx-auto space-y-4">
             {happyHourMessages.map((msg) => (
-              <div key={msg.id} className={`flex ${msg.isSelf ? "justify-end" : "justify-start"}`}>
+              <div
+                key={msg.id}
+                className={`flex ${msg.isSelf ? "justify-end" : "justify-start"}`}
+              >
                 <div className={`max-w-[75%] ${msg.isSelf ? "" : "space-y-1"}`}>
                   {!msg.isSelf && msg.sender && (
-                    <p className="text-xs text-muted-foreground px-3">{msg.sender}</p>
+                    <p className="text-xs text-muted-foreground px-3">
+                      {msg.sender}
+                    </p>
                   )}
-                  
+
                   {msg.eventData ? (
                     <Card className="p-4 space-y-3">
-                      <div 
+                      <div
                         className="relative h-32 rounded-lg overflow-hidden cursor-pointer hover:opacity-90 transition-opacity"
-                        onClick={() => navigate(`/event/${msg.eventData.eventId}`)}
+                        onClick={() =>
+                          navigate(`/event/${msg.eventData.eventId}`)
+                        }
                       >
-                        <img 
-                          src={msg.eventData.image} 
+                        <img
+                          src={msg.eventData.image}
                           alt={msg.eventData.title}
                           className="w-full h-full object-cover"
                         />
@@ -151,7 +182,7 @@ export default function Messages() {
                           {msg.eventData.title}
                         </h3>
                       </div>
-                      
+
                       <div className="space-y-2 text-sm">
                         <div className="flex items-center gap-2 text-muted-foreground">
                           <Calendar className="w-4 h-4" />
@@ -167,9 +198,40 @@ export default function Messages() {
                         </div>
                       </div>
 
-                      <Button 
+                      <Button
                         className="w-full"
-                        onClick={() => navigate(`/event/${msg.eventData.eventId}`)}
+                        onClick={async () => {
+                          if (!msg.eventData) return;
+
+                          // Extract the start time from a range like "7:00 PM - 10:00 PM"
+                          const [startTimeStr] = msg.eventData.time
+                            .split("-")
+                            .map((s) => s.trim());
+
+                          const { start, end } = parseEventDateTime(
+                            msg.eventData.date,
+                            startTimeStr,
+                            3
+                          );
+
+                          const ok = await addEventToCalendar({
+                            title: msg.eventData.title,
+                            location: msg.eventData.location,
+                            startTime: start,
+                            endTime: end,
+                            eventType: "community_event",
+                          });
+
+                          if (ok) {
+                            alert("Added to your schedule ✅");
+                            // Optional: navigate to event details
+                            navigate(`/event/${msg.eventData.eventId}`);
+                          } else {
+                            alert(
+                              "Could not add to calendar. Check the console for details."
+                            );
+                          }
+                        }}
                       >
                         <Calendar className="w-4 h-4 mr-2" />
                         Add to Calendar
@@ -177,7 +239,9 @@ export default function Messages() {
 
                       {/* RSVP Stats */}
                       <div className="pt-3 border-t border-border space-y-2">
-                        <p className="text-xs font-medium text-muted-foreground">Group RSVPs</p>
+                        <p className="text-xs font-medium text-muted-foreground">
+                          Group RSVPs
+                        </p>
                         <div className="flex items-center gap-4 text-xs">
                           <div className="flex items-center gap-1">
                             <div className="w-2 h-2 rounded-full bg-green-500" />
@@ -211,8 +275,12 @@ export default function Messages() {
                       <p className="text-sm">{msg.message}</p>
                     </div>
                   )}
-                  
-                  <p className={`text-xs text-muted-foreground px-3 ${msg.isSelf ? "text-right" : ""}`}>
+
+                  <p
+                    className={`text-xs text-muted-foreground px-3 ${
+                      msg.isSelf ? "text-right" : ""
+                    }`}
+                  >
                     {msg.timestamp}
                   </p>
                 </div>
@@ -228,9 +296,19 @@ export default function Messages() {
               placeholder="Type a message..."
               value={messageInput}
               onChange={(e) => setMessageInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  handleSend();
+                }
+              }}
               className="flex-1"
             />
-            <Button size="icon">
+            <Button
+              size="icon"
+              onClick={handleSend}
+              disabled={!messageInput.trim()}
+            >
               <Send className="w-4 h-4" />
             </Button>
           </div>
@@ -246,7 +324,7 @@ export default function Messages() {
       <div className="px-4 pt-12">
         <div className="max-w-lg mx-auto">
           <h1 className="text-3xl font-bold mb-6">Messages</h1>
-          
+
           <div className="space-y-2">
             {conversations.map((conversation) => (
               <Card

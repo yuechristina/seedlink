@@ -1,6 +1,8 @@
 import { Calendar, MapPin, Users, Plus, Send } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { supabase } from "@/components/integrations_supabase/client";
+import { getOrCreateProfileId } from "@/lib/profile-id";
 
 interface EventCardProps {
   title: string;

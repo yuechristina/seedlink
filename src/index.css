@@ -1,0 +1,139 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
+All colors MUST be HSL.
+*/
+
+@layer base {
+  :root {
+    /* Sunrise gradient theme - warm, energetic, community-focused */
+    --background: 32 100% 98%;
+    --foreground: 240 10% 12%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 12%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 10% 12%;
+
+    /* Vibrant purple primary */
+    --primary: 270 75% 65%;
+    --primary-foreground: 0 0% 100%;
+
+    /* Soft lavender secondary */
+    --secondary: 280 60% 92%;
+    --secondary-foreground: 270 20% 20%;
+
+    /* Light muted surfaces */
+    --muted: 260 30% 95%;
+    --muted-foreground: 260 10% 45%;
+
+    /* Bright magenta accent */
+    --accent: 320 80% 65%;
+    --accent-foreground: 0 0% 100%;
+
+    /* Keep destructive standard */
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 32 30% 88%;
+    --input: 32 30% 90%;
+    --ring: 12 88% 62%;
+
+    --radius: 1rem;
+
+    --sidebar-background: 0 0% 98%;
+
+    --sidebar-foreground: 240 5.3% 26.1%;
+
+    --sidebar-primary: 240 5.9% 10%;
+
+    --sidebar-primary-foreground: 0 0% 98%;
+
+    --sidebar-accent: 240 4.8% 95.9%;
+
+    --sidebar-accent-foreground: 240 5.9% 10%;
+
+    --sidebar-border: 220 13% 91%;
+
+    --sidebar-ring: 217.2 91.2% 59.8%;
+    
+    /* Gradients */
+    --gradient-sunrise: linear-gradient(135deg, hsl(270 75% 65%) 0%, hsl(320 80% 65%) 100%);
+    --gradient-peachy: linear-gradient(180deg, hsl(280 60% 92%) 0%, hsl(260 30% 95%) 100%);
+    --gradient-sky: linear-gradient(135deg, hsl(200 80% 70%) 0%, hsl(270 75% 65%) 100%);
+    --gradient-vibrant: linear-gradient(135deg, hsl(280 90% 60%) 0%, hsl(320 85% 60%) 50%, hsl(40 95% 60%) 100%);
+    
+    /* Shadows */
+    --shadow-soft: 0 4px 12px -2px hsl(270 75% 65% / 0.15);
+    --shadow-elevated: 0 10px 30px -5px hsl(270 75% 65% / 0.2);
+    --shadow-colorful: 0 8px 24px -4px hsl(270 75% 65% / 0.25), 0 4px 12px -2px hsl(320 80% 65% / 0.2);
+    
+    /* Transitions */
+    --transition-smooth: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-spring: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .dark {
+    /* Deep blue night theme */
+    --background: 222 47% 11%;
+    --foreground: 32 100% 98%;
+
+    --card: 222 40% 14%;
+    --card-foreground: 32 100% 98%;
+
+    --popover: 222 40% 14%;
+    --popover-foreground: 32 100% 98%;
+
+    --primary: 280 70% 65%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 270 30% 25%;
+    --secondary-foreground: 280 60% 92%;
+
+    --muted: 270 25% 20%;
+    --muted-foreground: 260 20% 70%;
+
+    --accent: 320 75% 60%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 62.8% 50.6%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 222 30% 20%;
+    --input: 222 30% 20%;
+    --ring: 12 88% 62%;
+    --sidebar-background: 240 5.9% 10%;
+    --sidebar-foreground: 240 4.8% 95.9%;
+    --sidebar-primary: 224.3 76.3% 48%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 3.7% 15.9%;
+    --sidebar-accent-foreground: 240 4.8% 95.9%;
+    --sidebar-border: 240 3.7% 15.9%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+    
+    --gradient-sunrise: linear-gradient(135deg, hsl(280 70% 65%) 0%, hsl(320 75% 60%) 100%);
+    --gradient-peachy: linear-gradient(180deg, hsl(270 30% 25%) 0%, hsl(222 47% 11%) 100%);
+    --gradient-sky: linear-gradient(135deg, hsl(220 50% 40%) 0%, hsl(270 50% 35%) 100%);
+    --gradient-vibrant: linear-gradient(135deg, hsl(280 90% 60%) 0%, hsl(320 85% 60%) 50%, hsl(40 95% 60%) 100%);
+  }
+}
+
+@layer base {
+  @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap');
+  
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+  }
+}
